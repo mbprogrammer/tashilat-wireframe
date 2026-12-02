@@ -162,6 +162,23 @@ table.t input{width:100%;min-height:42px;border:1px solid #cfd4dc;border-radius:
 .opt-card.sel{border-color:var(--accent);background:var(--accent-l)}
 .hero{text-align:center;padding:10px 0 14px}
 .logo{width:64px;height:64px;border-radius:18px;background:var(--accent);color:#fff;font-size:30px;display:grid;place-items:center;margin:0 auto 8px;font-weight:800}
+/* v2026-12-02: badges, calendar, amendments, receipts */
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+.note.bad{background:var(--bad-l);color:var(--bad)}
+.req{color:var(--bad)}
+.cal{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px;margin-block-start:6px}
+.cal .hd{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-block-end:4px}
+.cal .hd button{border:0;background:transparent;min-width:44px;min-height:40px;font-size:18px;cursor:pointer}
+.cal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:13px}
+.cal .g b{font-weight:400;color:var(--mute);font-size:11px}
+.cal .g button{border:0;background:transparent;min-height:36px;border-radius:8px;cursor:pointer}
+.cal .g button:active,.cal .g button.on{background:var(--accent);color:#fff}
+.inwrap{display:flex;gap:6px}.inwrap .iconbtn{border:1px solid #cfd4dc;border-radius:10px;width:48px;height:48px;flex:none}
+.field input[readonly]{background:var(--bg)}
+.amd{border-block-end:1px solid var(--line);padding:8px 0;font-size:13px}.amd:last-child{border:0}
+.amd s{color:var(--bad)}.amd ins{color:var(--ok);text-decoration:none;font-weight:700}
+.side{border-inline-start:4px solid var(--accent);padding-inline-start:10px;margin-block-end:12px}
+.side.rcv{border-color:var(--run)}
 </style>
 </head>
 <body>
@@ -217,6 +234,15 @@ table.t input{width:100%;min-height:42px;border:1px solid #cfd4dc;border-radius:
         <div class="field"><label>نام سازمان / تشکل</label><input placeholder="مثلاً انجمن ورزشی محله نور"></div>
         <div class="field"><label>شماره ثبت</label><input class="ltr" data-num inputmode="numeric" placeholder="۱۲۳۴۵"></div>
         <div class="field"><label>نام نماینده قانونی</label><input placeholder="نام و نام خانوادگی"></div>
+        <div class="card">
+          <h3>مدیر عامل / بالاترین مقام مسئول <span class="req">*</span></h3>
+          <div class="muted" style="margin-block-end:8px">برای متقاضی حقوقی الزامی است. به این فرد پیام ارسال نمی‌شود.</div>
+          <div class="field"><label>نام و نام خانوادگی</label><input placeholder="نام و نام خانوادگی"></div>
+          <div class="field"><label>سمت</label><input placeholder="مثلاً مدیر عامل"></div>
+          <div class="field"><label>موبایل</label><input class="ltr" data-num inputmode="numeric" placeholder="۰۹۱۲۳۴۵۶۷۸۹"></div>
+          <div class="field"><label>تلفن ثابت <span class="muted">(اختیاری)</span></label><input class="ltr" data-num inputmode="numeric" placeholder="۰۲۱۸۸۸۸۸۸۸۸"></div>
+          <div class="hint">با هر تغییر، نشان «تأیید مدیر» دوباره به «در انتظار» برمی‌گردد تا کارشناس تأیید کند.</div>
+        </div>
         <div class="hint" style="margin-block-end:12px">مدارک ثبت سازمان را کارشناس شهرداری بررسی می‌کند؛ بعداً می‌توانید بارگذاری کنید.</div>
       </div>
       <div class="note">اطلاع‌رسانی با پیامک انجام می‌شود. در صورت تمایل، بعداً از بخش «پروفایل» حساب بله خود را متصل کنید تا کد ورود و اعلان‌ها را در بله بگیرید.</div>
@@ -269,6 +295,18 @@ table.t input{width:100%;min-height:42px;border:1px solid #cfd4dc;border-radius:
       <div class="field"><label>منطقه</label><select><option>منطقه ۱</option><option>منطقه ۲</option><option>منطقه ۳</option><option>منطقه ۴</option></select></div>
       <div class="row"><div class="field grow"><label>تاریخ شروع</label><input class="ltr" data-num inputmode="numeric" placeholder="۱۴۰۵/۱۰/۱۵"></div>
       <div class="field grow"><label>تاریخ پایان</label><input class="ltr" data-num inputmode="numeric" placeholder="۱۴۰۵/۱۰/۱۷"></div></div>
+
+      <div class="card" id="letterBlock">
+        <h3>نامه ثبت‌شده در دبیرخانه <span class="req" id="lStar">*</span></h3>
+        <div class="muted" style="margin-block-end:8px">شماره و تاریخ ثبت نامه درخواست در دبیرخانه شهرداری و تصویر یا PDF نامه.</div>
+        <div class="field" id="f-lno"><label>شماره ثبت نامه</label><input id="lNo" class="ltr" data-num inputmode="numeric" placeholder="۱۴۰۵/۱۲۳۴"></div>
+        <div class="field" id="f-ldate"><label>تاریخ ثبت نامه</label>
+          <div class="inwrap"><input id="lDate" class="ltr" data-num inputmode="numeric" placeholder="۱۴۰۵/۰۹/۱۰"><button class="iconbtn" type="button" id="calBtn" aria-label="انتخاب تاریخ">📅</button></div>
+          <div class="cal" id="cal" hidden></div></div>
+        <div class="lbl">تصویر یا PDF نامه (چند فایل)</div>
+        <div class="media" id="letterMedia"><div class="tile">نامه ۱ · PDF</div><div class="tile add" id="addLetter">+</div></div>
+        <div class="note" style="margin:0">هر فراخوان تعیین می‌کند این بخش الزامی، اختیاری یا پنهان باشد. نمونه: <select id="lMode" style="min-height:32px"><option value="req">الزامی</option><option value="opt">اختیاری</option><option value="hid">پنهان</option></select></div>
+      </div>
     </div>
 
     <div class="wstep" data-step="3">
@@ -386,6 +424,12 @@ table.t input{width:100%;min-height:42px;border:1px solid #cfd4dc;border-radius:
       </a>
     </div>
     <div class="muted" id="emptyMsg" hidden style="text-align:center;padding:30px 0">درخواستی با این وضعیت پیدا نشد.</div>
+    <div class="title">صف کارشناس <span class="muted">(نمونه، فقط برای نقش کارشناس)</span></div>
+    <a class="card" href="#/staff" style="display:block;text-decoration:none;color:inherit">
+      <div class="row sb"><h3>باغچه آموزشی کودکان <span class="badge-free">آزاد</span></h3><span class="chip review">بررسی ورودی</span></div>
+      <div class="muted">علی رضایی (حقیقی) · <span class="num">۰۵۰۹-۰۰۰-۰۰۰۵۷</span></div>
+      <div class="hint">بررسی، نشان‌های تأیید و ویرایش توسط کارشناس ←</div>
+    </a>
   </div>
   <div class="actions"><a class="btn" href="#/new" style="text-decoration:none;display:grid;place-items:center">+ درخواست جدید</a></div>
 </section>
@@ -400,6 +444,11 @@ table.t input{width:100%;min-height:42px;border:1px solid #cfd4dc;border-radius:
       <div class="note" style="margin:10px 0 0">تأیید جزئی: بخشی از اقلام و مبالغ درخواستی تصویب شده است. تصمیم تکمیلی در ۱۴۰۵/۰۸/۲۰ ثبت شد.</div>
     </div>
 
+    <div class="note warn" id="amdNotice" style="display:block">
+      <b>کارشناس برخی اطلاعات درخواست شما را اصلاح کرد</b>
+      <div id="amdUser"></div>
+      <div class="hint">اگر اصلاح درست نیست، با کارشناس تماس بگیرید.</div>
+    </div>
     <div class="title">اقلام: درخواستی ← تأییدشده ← تحویل‌شده</div>
     <div class="card">
       <div class="row sb"><b>هزینه برگزاری (نقدی)</b><span class="chip run">تأیید جزئی</span></div>
@@ -407,6 +456,7 @@ table.t input{width:100%;min-height:42px;border:1px solid #cfd4dc;border-radius:
       <div class="bar"><i class="a" style="width:75%"></i><i class="d" style="width:50%"></i></div>
       <div class="muted" style="margin-top:4px">مبالغ به میلیون تومان · ۳ قسط ۵۰ میلیونی:</div>
       <div class="row" style="flex-wrap:wrap;margin-top:4px"><span class="chip ok">قسط ۱ پرداخت شد</span><span class="chip ok">قسط ۲ پرداخت شد</span><span class="chip draft">قسط ۳ منوط به پذیرش گزارش ذی‌نفعان</span></div>
+      <div class="row" style="margin-top:8px"><a class="btn sm sec" href="#/delivery" style="text-decoration:none;display:grid;place-items:center">مرجع انتقال و رسید اقساط</a></div>
     </div>
     <div class="card">
       <div class="row sb"><b>سالن همایش فرهنگسرا (غیرنقدی)</b><span class="chip ok">تحویل شد</span></div>
@@ -417,6 +467,7 @@ table.t input{width:100%;min-height:42px;border:1px solid #cfd4dc;border-radius:
       <div class="row sb"><b>بیلبورد تبلیغاتی (غیرنقدی)</b><span class="chip review">در انتظار تحویل</span></div>
       <div class="grid4"><div>درخواستی<b class="num">۱۰ عدد</b></div><div>تأییدشده<b class="num">۶ عدد</b></div><div>تحویل<b class="num">۰</b></div><div class="rem">مانده<b class="num">۶ عدد</b></div></div>
       <div class="bar"><i class="a" style="width:60%"></i></div>
+      <div class="row" style="margin-top:8px"><a class="btn sm sec" href="#/delivery" style="text-decoration:none;display:grid;place-items:center">رسید تحویل و تأیید دریافت</a></div>
     </div>
 
     <div class="title">پیام‌های کارشناس</div>
@@ -496,6 +547,21 @@ table.t input{width:100%;min-height:42px;border:1px solid #cfd4dc;border-radius:
 <section class="screen" id="s-profile" data-title="پروفایل و اعضا" data-nav="profile">
   <div class="body">
     <div class="card row"><div class="avatar">ع</div><div class="grow"><b>علی رضایی</b><div class="muted num">۰۹۱۲۳۴۵۶۷۸۹ · احراز شده (شاهکار)</div></div></div>
+    <div class="note bad susp-banner" hidden>حساب شما معلق است؛ ارسال درخواست جدید فعلاً ممکن نیست. <span class="susp-txt"></span> درخواست‌های در جریان ادامه می‌یابند.</div>
+    <div class="card" id="myBadges">
+      <b>وضعیت تأیید شما</b>
+      <div class="badges" data-badges></div>
+      <div class="hint">این نشان‌ها را کارشناس شهرداری ثبت می‌کند و برای شما فقط‌خواندنی است. «در انتظار» یعنی هنوز بررسی نشده؛ ارسال درخواست با آن مانع ندارد.</div>
+    </div>
+    <div class="card" id="mgrCard">
+      <h3>مدیر عامل / بالاترین مقام مسئول <span class="req">*</span></h3>
+      <div class="muted" style="margin-block-end:8px">برای متقاضی حقوقی الزامی است. به این فرد پیام ارسال نمی‌شود.</div>
+      <div class="field"><label>نام و نام خانوادگی</label><input value="محمود صادقی"></div>
+      <div class="field"><label>سمت</label><input value="مدیر عامل"></div>
+      <div class="field"><label>موبایل</label><input class="ltr" data-num inputmode="numeric" value="۰۹۱۲۸۸۸۷۷۶۶"></div>
+      <div class="field"><label>تلفن ثابت <span class="muted">(اختیاری)</span></label><input class="ltr" data-num inputmode="numeric" placeholder="۰۲۱۸۸۸۸۸۸۸۸"></div>
+      <div class="hint">با هر تغییر، نشان «تأیید مدیر» دوباره به «در انتظار» برمی‌گردد تا کارشناس تأیید کند.</div>
+    </div>
     <div class="card">
       <b>دریافت اعلان‌ها از طریق</b>
       <div class="seg" id="chanSeg" style="margin-block:8px"><button class="on" data-ch="sms">پیامک</button><button data-ch="bale">بله</button></div>
@@ -533,6 +599,123 @@ table.t input{width:100%;min-height:42px;border:1px solid #cfd4dc;border-radius:
   </div>
 </section>
 
+<!-- ================= 7. STAFF REVIEW ================= -->
+<section class="screen" id="s-staff" data-title="بررسی درخواست (کارشناس)" data-nav="" data-back="1">
+  <div class="body">
+    <div class="note warn">نمای کارشناس · نقش: کارشناس پذیرش (دسترسی‌ها: request.amend، applicant.verify)</div>
+    <div class="note bad susp-banner" hidden><b>متقاضی معلق است.</b> <span class="susp-txt"></span> فقط ارسال درخواست جدید مسدود است.</div>
+    <div class="card">
+      <div class="row sb"><h3 style="font-size:17px">باغچه آموزشی کودکان</h3><span class="chip review">بررسی ورودی</span></div>
+      <div class="muted">درخواست آزاد · کد <span class="num">۰۵۰۹-۰۰۰-۰۰۰۵۷</span></div>
+      <div class="row" style="margin-top:8px"><div class="avatar">ع</div><div class="grow"><b>علی رضایی</b> <span class="muted">(حقیقی)</span><div class="muted num">۰۹۱۲۳۴۵۶۷۸۹</div></div></div>
+      <div class="badges" data-badges></div>
+      <div class="hint"><a href="#" id="trackDemo">نمایش حالت هشدار سابقه (نمونه)</a> · سابقه خودکار محاسبه می‌شود.</div>
+    </div>
+
+    <div class="card" id="verPanel">
+      <h3>نشان‌های تأیید <span class="muted">(applicant.verify)</span></h3>
+      <div class="row"><div class="field grow" style="margin:0"><label>نشان</label><select id="vKind"><option value="id">هویت / شاهکار</option><option value="docs">مدارک</option><option value="bank">حساب بانکی</option><option value="mgr">تأیید مدیر</option></select></div>
+      <div class="field grow" style="margin:0"><label>وضعیت</label><select id="vVal"><option value="v">تأییدشده</option><option value="p">در انتظار</option><option value="r">ردشده</option></select></div></div>
+      <div class="field" style="margin-block-start:8px"><label>یادداشت</label><input id="vNote" placeholder="مثلاً مطابقت کد ملی در شاهکار"></div>
+      <button class="btn sm sec" id="vSet" type="button">ثبت نشان</button> <span class="hint" id="vMsg"></span>
+      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+      <h3>تعلیق متقاضی <span class="muted">(applicant.suspend)</span></h3>
+      <div class="field"><label>دلیل *</label><input id="sReason" placeholder="مثلاً ارائه مدارک نادرست"></div>
+      <div class="field"><label>تاریخ پایان <span class="muted">(اختیاری)</span></label><input id="sEnd" class="ltr" data-num inputmode="numeric" placeholder="۱۴۰۶/۰۳/۰۱"></div>
+      <div class="row"><button class="btn danger sm" id="sGo" type="button">تعلیق</button><button class="btn ghost sm" id="sLift" type="button" hidden>رفع تعلیق</button></div>
+    </div>
+
+    <div class="card">
+      <h3>حساب بانکی <span class="muted">(فقط‌خواندنی)</span></h3>
+      <div class="field" style="margin-block-end:6px"><label>شبا</label><input class="ltr num" readonly value="IR12 0170 0000 0012 3456 7890 12"></div>
+      <div class="field" style="margin-block-end:6px"><label>صاحب حساب</label><input readonly value="علی رضایی"></div>
+      <div class="hint">کارشناس نمی‌تواند حساب را تغییر دهد؛ در صورت اشتباه، درخواست را برای اصلاح به متقاضی برگردانید.</div>
+      <button class="btn sm sec" id="bankBack" type="button" style="margin-block-start:8px">بازگشت برای اصلاح</button> <span class="hint" id="bankMsg"></span>
+    </div>
+
+    <div class="card">
+      <h3>نامه ثبت‌شده در دبیرخانه</h3>
+      <div class="muted">شماره <b class="num">۱۴۰۵/۱۲۳۴</b> · تاریخ <b class="num">۱۴۰۵/۰۹/۱۰</b> · <a href="#" onclick="return false">نامه-۱.pdf</a></div>
+      <div class="note warn" style="margin-block-start:8px;margin-block-end:8px">هشدار: همین شماره و تاریخ در درخواست دیگری هم ثبت شده است (<span class="num">۰۵۰۹-۱۵۱-۰۰۰۳۸</span>). مانع ثبت نیست.</div>
+      <label class="check" style="margin:0"><input type="checkbox" id="letterChk"><span>نامه بررسی و با اصل مطابقت داده شد <span class="muted" id="letterBy"></span></span></label>
+    </div>
+
+    <div class="card" id="reqCard">
+      <div class="row sb"><h3>اطلاعات درخواست</h3><button class="btn sm sec" id="amdOn" type="button">ویرایش توسط کارشناس</button></div>
+      <div class="note warn" id="amdMode" hidden style="margin-block-start:8px">حالت ویرایش: هر تغییر نیاز به ثبت دلیل دارد و برای متقاضی نمایش داده می‌شود. پس از ثبت اولین تصمیم، ویرایش ممکن نیست.</div>
+      <div class="field" style="margin-block-start:8px"><label>عنوان</label><input id="aTitle" readonly value="باغچه آموزشی کودکان"></div>
+      <div class="field"><label>محل اجرا</label><input id="aPlace" readonly value="پارک نور، منطقه ۲"></div>
+      <div class="field"><label>مبلغ نقدی (تومان)</label><input id="aAmt" class="ltr" data-num readonly value="۳۰٬۰۰۰٬۰۰۰"></div>
+      <div class="row" id="amdBtns" hidden><button class="btn sm" id="amdSave" type="button">ذخیره تغییرات</button><button class="btn ghost sm" id="amdCancel" type="button">انصراف</button></div>
+      <div class="hint"><a href="#" id="snapLink">نسخه ارسالی اولیه</a> (تغییرناپذیر)</div>
+      <div class="note" id="snapBox" hidden style="margin-block-start:8px;margin-block-end:0">نسخه ارسالی ۱۴۰۵/۰۹/۱۰ · عنوان: «باغچه آموزشی کودکان» · محل: «پارک» · مبلغ: ۳۰٬۰۰۰٬۰۰۰ تومان</div>
+    </div>
+
+    <div class="card">
+      <h3>تاریخچه تغییرات</h3>
+      <div id="amdLog"></div>
+    </div>
+
+    <div class="card">
+      <h3>تصمیم</h3>
+      <div class="row" style="flex-wrap:wrap">
+        <button class="btn sm" data-dec="1" type="button">تأیید</button><button class="btn sm sec" data-dec="1" type="button">تأیید جزئی</button><button class="btn sm sec" data-dec="1" type="button">ارجاع به کمیته</button><button class="btn danger sm" type="button" id="decRej">رد</button>
+      </div>
+      <div class="hint" id="gateHint"></div>
+    </div>
+    <div class="title">پرداخت و تحویل <span class="muted">(پس از تصمیم)</span></div>
+    <div class="card">
+      <div class="ob"><div class="grow"><b>قسط ۱ · نقدی</b><div class="muted">مرجع انتقال بانکی</div></div><span class="chip ok">پرداخت شد</span><a class="btn sm sec" href="#/delivery">ثبت</a></div>
+      <div class="ob"><div class="grow"><b>بیلبورد تبلیغاتی · ۶ عدد</b><div class="muted">رسید تحویل دوطرفه</div></div><span class="chip review">در انتظار تحویل</span><a class="btn sm sec" href="#/delivery">رسید تحویل</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 8. DELIVERY ================= -->
+<section class="screen" id="s-delivery" data-title="رسید تحویل" data-nav="requests" data-back="1">
+  <div class="body">
+    <div class="card">
+      <div class="row sb"><h3>بیلبورد تبلیغاتی · ۶ عدد (غیرنقدی)</h3><span class="chip needs" id="dStatus">در انتظار</span></div>
+      <div class="row" style="flex-wrap:wrap;margin-top:6px"><span class="chip draft" id="dSt1">کارشناس: ناقص</span><span class="chip draft" id="dSt2">دریافت‌کننده: ناقص</span></div>
+      <div class="hint">وضعیت «تحویل‌شده» فقط وقتی هر دو طرف کامل باشند ثبت می‌شود.</div>
+    </div>
+
+    <div class="side">
+      <div class="title" style="margin-block-end:4px">سمت کارشناس <span class="muted">(disbursement.record)</span></div>
+      <div class="lbl">عکس‌ها و ویدیوهای تحویل *</div>
+      <div class="media" id="dStaffMedia"><div class="tile add" id="dStaffAdd">+</div></div>
+    </div>
+
+    <div class="side rcv">
+      <div class="title" style="margin-block-end:4px">سمت دریافت‌کننده <span class="muted">(org.delivery.confirm)</span></div>
+      <div class="lbl">۱. تأیید با کد یک‌بار مصرف *</div>
+      <button class="btn sec sm" id="dSend" type="button">ارسال کد به موبایل تأییدکننده</button>
+      <div id="dOtpBox" hidden>
+        <div class="otp" id="dOtp"><input data-num inputmode="numeric" maxlength="1"><input data-num inputmode="numeric" maxlength="1"><input data-num inputmode="numeric" maxlength="1"><input data-num inputmode="numeric" maxlength="1"><input data-num inputmode="numeric" maxlength="1"><input data-num inputmode="numeric" maxlength="1"></div>
+        <button class="btn sm" id="dOtpOk" type="button" disabled>تأیید کد</button>
+      </div>
+      <div class="hint" id="dOtpMsg">نمونه اولیه: هر کد ۶ رقمی پذیرفته می‌شود.</div>
+      <div class="lbl" style="margin-block-start:12px">۲. عکس رسید دست‌نویس امضاشده *</div>
+      <div class="slot" id="dSign"><div class="grow"><b>رسید امضاشده</b><div class="muted slotTxt">فایلی انتخاب نشده</div></div><button class="btn sec sm" type="button">انتخاب عکس</button></div>
+      <div class="lbl">۳. عکس/ویدیوی بسته دریافتی <span class="muted">(اختیاری، چند فایل)</span></div>
+      <div class="media" id="dRcvMedia"><div class="tile add" id="dRcvAdd">+</div></div>
+    </div>
+
+    <div class="card">
+      <b>ثبت استثنا (کارشناس)</b>
+      <div class="muted">وقتی تأییدکننده در دسترس نیست. دلیل ثبت و در گزارش ممیزی نگهداری می‌شود.</div>
+      <div class="row" style="margin-top:6px"><input class="inp" id="dExc" placeholder="دلیل استثنا *"><button class="btn danger sm" id="dExcGo" type="button">ثبت استثنا</button></div>
+    </div>
+    <div class="note">بازگرداندن قلم امانی با همین روش و با جابه‌جایی نقش‌ها انجام می‌شود: دریافت‌کننده بسته را تحویل می‌دهد (عکس‌ها)، کارشناس با کد و رسید امضاشده تأیید می‌کند.</div>
+
+    <div class="title">قسط نقدی: مرجع انتقال بانکی</div>
+    <div class="card">
+      <div class="field"><label>شماره پیگیری / مرجع انتقال *</label><input class="ltr" data-num inputmode="numeric" value="۷۲۱۹۸۴۵۳۱۰"></div>
+      <div class="slot" data-slot="x"><div class="grow"><b>تصویر رسید <span class="muted">(اختیاری)</span></b><div class="muted slotTxt">فایلی انتخاب نشده</div></div><button class="btn sec sm" type="button">انتخاب فایل</button></div>
+    </div>
+  </div>
+</section>
+
   </main>
 
   <nav class="nav" id="nav">
@@ -548,9 +731,16 @@ table.t input{width:100%;min-height:42px;border:1px solid #cfd4dc;border-radius:
     <button class="opt" data-org="o3" data-name="مؤسسه مهر کوچه" data-av="م"><div class="avatar">م</div><div><b>مؤسسه مهر کوچه</b><div class="muted">حقوقی · نقش: گزارشگر</div></div></button>
   </div></div>
 
+  <div class="sheet-bg" id="reasonSheet"><div class="sheet"><h3>دلیل تغییر</h3>
+    <div class="muted" style="margin-block-end:8px" id="rsSum"></div>
+    <div class="field"><label>دلیل (الزامی) *</label><textarea id="rsText" style="min-height:70px" placeholder="مثلاً اصلاح نشانی بر اساس نامه دبیرخانه"></textarea><div class="hint" id="rsErr" hidden style="color:var(--bad)">دلیل را بنویسید.</div></div>
+    <div class="row"><button class="btn" id="rsOk" type="button">ثبت تغییر</button><button class="btn ghost" id="rsNo" type="button">انصراف</button></div>
+  </div></div>
+
   <div class="sheet-bg" id="devSheet"><div class="sheet"><h3>نقشه صفحه‌ها (نمونه اولیه)</h3>
     <a href="#/login">۱. ورود / ثبت‌نام</a><a href="#/new">۲. درخواست جدید (چندمرحله‌ای)</a><a href="#/requests">۳. درخواست‌های من</a>
-    <a href="#/detail">۴. جزئیات و تاریخچه درخواست</a><a href="#/report">۵. ارسال گزارش</a><a href="#/profile">۶. پروفایل و اعضای سازمان</a>
+    <a href="#/detail">۴. جزئیات و تاریخچه درخواست</a><a href="#/report">۵. ارسال گزارش</a><a href="#/profile">۶. پروفایل، نشان‌ها، مدیر عامل و اعضا</a>
+    <a href="#/staff">۷. بررسی درخواست توسط کارشناس (نشان‌ها، ویرایش، تاریخچه)</a><a href="#/delivery">۸. رسید تحویل دوطرفه</a>
   </div></div>
 </div>
 </div>
@@ -717,6 +907,7 @@ $('#wPrev').onclick=function(){showStep(step-1)};
 $('#wNext').onclick=function(){
   if(step===1&&!program){alert('ابتدا یک فراخوان یا گزینه «درخواست آزاد» را انتخاب کنید.');return}
   if(step===2&&!$('#inTitle').value.trim()){$('#f-title').classList.add('err');$('.err-t').hidden=false;$('#inTitle').focus();return}
+  if(step===2&&!$('#letterBlock').hidden&&$('#lMode').value==='req'&&(!$('#lNo').value.trim()||!$('#lDate').value.trim())){$('#lNo').focus();alert('شماره و تاریخ نامه ثبت‌شده در دبیرخانه الزامی است.');return}
   if(step===2&&free&&$('#inSubj').value==='other'&&!$('#inOther').value.trim()){$('#inOther').focus();alert('موضوع را توضیح دهید.');return}
   if(step===2&&free&&!$('#inGoal').value.trim()){$('#inGoal').focus();alert('هدف ایده را بنویسید.');return}
   if(step===5){
@@ -787,6 +978,90 @@ $('#invBtn').onclick=function(){
   members.push(['عضو جدید',fa(m),$('#invRole').value,1]);$('#invMob').value='';drawMembers();roleHint();
 };
 
+/* ---------- 7. v2026-12-02: letter, badges, amendments, delivery ---------- */
+/* letter */
+$('#addLetter').onclick=function(){addTile($('#letterMedia'),this,'نامه جدید');saved()};
+$('#lMode').onchange=function(){var m=this.value;$('#letterBlock').hidden=m==='hid';$('#lStar').hidden=m!=='req'};
+var MONTHS=['','فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'], calM=9;
+function drawCal(){
+  var h='<div class="hd"><button type="button" data-cm="-1">›</button><span>'+MONTHS[calM]+' ۱۴۰۵</span><button type="button" data-cm="1">‹</button></div><div class="g">'+['ش','ی','د','س','چ','پ','ج'].map(function(d){return '<b>'+d+'</b>'}).join('');
+  for(var i=0;i<(calM*3)%7;i++)h+='<span></span>';
+  for(var d=1;d<=(calM<=6?31:30);d++)h+='<button type="button" data-cd="'+d+'">'+fa(d)+'</button>';
+  $('#cal').innerHTML=h+'</div>';
+}
+$('#calBtn').onclick=function(){var c=$('#cal');c.hidden=!c.hidden;if(!c.hidden)drawCal()};
+$('#cal').onclick=function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cm){calM=Math.min(12,Math.max(1,calM+(+b.dataset.cm)));drawCal();return}
+  $('#lDate').value=fa('1405/'+('0'+calM).slice(-2)+'/'+('0'+b.dataset.cd).slice(-2));$('#cal').hidden=true;saved();
+};
+/* badges */
+var VK=[['id','هویت / شاهکار'],['docs','مدارک'],['bank','حساب بانکی'],['mgr','تأیید مدیر']];
+var VS={v:['ok','✓','تأییدشده'],p:['needs','⏳','در انتظار'],r:['bad','✕','ردشده']};
+var vst={id:'v',docs:'p',bank:'v',mgr:'p'}, track='good', susp=null;
+function drawBadges(){
+  var h=VK.map(function(k){var s=VS[vst[k[0]]];return '<span class="chip '+s[0]+'">'+s[1]+' '+k[1]+' · '+s[2]+'</span>'}).join('')+
+    (track==='good'?'<span class="chip ok">★ سابقه خوب</span>':'<span class="chip needs">⚠ هشدار سابقه</span>');
+  $$('[data-badges]').forEach(function(e){e.innerHTML=h});
+  var gate=vst.id==='v'&&vst.docs==='v';
+  $$('[data-dec]').forEach(function(b){b.disabled=!gate});
+  $('#gateHint').textContent=gate?'شرط تصمیم برقرار است. با ثبت اولین تصمیم، ویرایش کارشناس بسته می‌شود.':'تا زمانی که «هویت» و «مدارک» تأیید نشده‌اند، فقط «رد» ممکن است. (سرویس تصمیم این قاعده را اجرا می‌کند.)';
+  $$('.susp-banner').forEach(function(b){b.hidden=!susp});
+  $$('.susp-txt').forEach(function(b){b.textContent=susp?'دلیل: '+susp.r+(susp.e?' · تا '+susp.e:' · بدون تاریخ پایان')+'.':''});
+  $('#sLift').hidden=!susp;$('#sGo').hidden=!!susp;
+}
+$('#vSet').onclick=function(){vst[$('#vKind').value]=$('#vVal').value;$('#vMsg').textContent='ثبت شد و در ممیزی نگهداری شد'+($('#vNote').value?' · «'+$('#vNote').value+'»':'');$('#vNote').value='';drawBadges()};
+$('#trackDemo').onclick=function(e){e.preventDefault();track=track==='good'?'warn':'good';drawBadges()};
+$('#sGo').onclick=function(){var r=$('#sReason').value.trim();if(!r){$('#sReason').focus();return}susp={r:r,e:$('#sEnd').value.trim()};drawBadges()};
+$('#sLift').onclick=function(){susp=null;drawBadges()};
+$('#bankBack').onclick=function(){$('#bankMsg').textContent='درخواست برای اصلاح حساب به متقاضی بازگشت (نیازمند تکمیل) و اعلان ارسال شد.'};
+$('#letterChk').onchange=function(){$('#letterBy').textContent=this.checked?'· کارشناس پذیرش، ۱۴۰۵/۰۹/۱۲':''};
+/* amendments */
+var amd=[{f:'محل اجرا',o:'پارک',n:'پارک نور، منطقه ۲',by:'سارا کریمی (پذیرش)',at:'۱۴۰۵/۰۹/۱۱',r:'تکمیل نشانی بر اساس نامه دبیرخانه'}], amdPend=null;
+var AF=[['aTitle','عنوان'],['aPlace','محل اجرا'],['aAmt','مبلغ نقدی']];
+function drawAmd(){
+  $('#amdLog').innerHTML=amd.map(function(a){return '<div class="amd"><b>'+a.f+'</b>: <s>'+a.o+'</s> ← <ins>'+a.n+'</ins><div class="muted">'+a.by+' · '+a.at+'<br>دلیل: '+a.r+'</div></div>'}).join('');
+  $('#amdUser').innerHTML=amd.map(function(a){return '<div style="margin-block-start:4px">• '+a.f+': «'+a.o+'» ← «'+a.n+'» <span class="muted">(دلیل: '+a.r+')</span></div>'}).join('');
+}
+function amdMode(on){
+  AF.forEach(function(x){$('#'+x[0]).readOnly=!on});
+  $('#amdMode').hidden=!on;$('#amdBtns').hidden=!on;$('#amdOn').hidden=on;
+}
+var base={};AF.forEach(function(x){base[x[0]]=$('#'+x[0]).value});
+$('#amdOn').onclick=function(){amdMode(true)};
+$('#amdCancel').onclick=function(){AF.forEach(function(x){$('#'+x[0]).value=base[x[0]]});amdMode(false)};
+$('#amdSave').onclick=function(){
+  amdPend=AF.filter(function(x){return $('#'+x[0]).value!==base[x[0]]});
+  if(!amdPend.length){amdMode(false);return}
+  $('#rsSum').innerHTML=amdPend.map(function(x){return x[1]+': '+base[x[0]]+' ← '+$('#'+x[0]).value}).join('<br>');
+  $('#rsText').value='';$('#rsErr').hidden=true;$('#reasonSheet').classList.add('on');
+};
+$('#rsNo').onclick=function(){$('#reasonSheet').classList.remove('on')};
+$('#rsOk').onclick=function(){
+  var r=$('#rsText').value.trim();if(!r){$('#rsErr').hidden=false;return}
+  amdPend.forEach(function(x){amd.push({f:x[1],o:base[x[0]],n:$('#'+x[0]).value,by:'شما (کارشناس پذیرش)',at:'۱۴۰۵/۰۹/۱۳',r:r});base[x[0]]=$('#'+x[0]).value});
+  $('#reasonSheet').classList.remove('on');amdMode(false);drawAmd();
+};
+$('#snapLink').onclick=function(e){e.preventDefault();$('#snapBox').hidden=!$('#snapBox').hidden};
+/* delivery */
+var dv={staff:0,otp:false,sign:false,exc:false};
+function drawDelivery(){
+  var s=dv.staff>0, r=dv.otp&&dv.sign, done=(s&&r)||dv.exc;
+  var a=$('#dSt1'),b=$('#dSt2');
+  a.className='chip '+(s?'ok':'draft');a.textContent='کارشناس: '+(s?'کامل':'ناقص');
+  b.className='chip '+(r?'ok':'draft');b.textContent='دریافت‌کننده: '+(r?'کامل':'ناقص')+(!r&&(dv.otp||dv.sign)?' (کد '+(dv.otp?'✓':'✗')+' · رسید '+(dv.sign?'✓':'✗')+')':'');
+  var st=$('#dStatus');st.className='chip '+(done?'ok':'needs');st.textContent=done?(dv.exc&&!(s&&r)?'تحویل‌شده (با استثنا)':'تحویل‌شده'):'در انتظار';
+}
+$('#dStaffAdd').onclick=function(){addTile($('#dStaffMedia'),this,dv.staff%2?'ویدیو':'عکس');dv.staff++;drawDelivery()};
+$('#dRcvAdd').onclick=function(){addTile($('#dRcvMedia'),this,'بسته')};
+$('#dSend').onclick=function(){$('#dOtpBox').hidden=false;this.textContent='ارسال دوباره کد';$$('#dOtp input')[0].focus()};
+$$('#dOtp input').forEach(function(inp,i,all){inp.addEventListener('input',function(){if(inp.value&&all[i+1])all[i+1].focus();$('#dOtpOk').disabled=!all.every(function(x){return x.value})})});
+$('#dOtpOk').onclick=function(){dv.otp=true;$('#dOtpMsg').textContent='✓ کد تأیید شد.';$('#dOtpBox').hidden=true;drawDelivery()};
+$('#dSign button').onclick=function(){dv.sign=!dv.sign;this.parentNode.classList.toggle('has',dv.sign);$('#dSign .slotTxt').textContent=dv.sign?'رسید_امضا.jpg · ۱٫۸ مگابایت':'فایلی انتخاب نشده';this.textContent=dv.sign?'حذف':'انتخاب عکس';drawDelivery()};
+$('#dExcGo').onclick=function(){if(!$('#dExc').value.trim()){$('#dExc').focus();return}dv.exc=true;drawDelivery()};
+$('#s-delivery .slot[data-slot="x"] button').onclick=function(){var p=this.parentNode,h=p.classList.toggle('has');p.querySelector('.slotTxt').textContent=h?'رسید_انتقال.jpg · ۰٫۹ مگابایت':'فایلی انتخاب نشده';this.textContent=h?'حذف':'انتخاب فایل'};
+
+drawBadges();drawAmd();drawDelivery();
 drawStepper();drawLines();drawMembers();roleHint();applyFilter();showStep(1);
 if(!location.hash)location.hash='#/login';
 route();
