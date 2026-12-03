@@ -381,6 +381,7 @@ table.t input{width:100%;min-height:42px;border:1px solid #cfd4dc;border-radius:
     <div class="filters" id="filters">
       <button class="on" data-f="all">همه</button><button data-f="draft">پیش‌نویس</button><button data-f="review">در بررسی</button><button data-f="needs">نیازمند تکمیل</button><button data-f="run">در اجرا</button><button data-f="bad">ردشده</button>
     </div>
+    <a class="note" id="invBanner" href="#/invites" style="text-decoration:none;color:#1e3a8a;display:block"><b class="num" id="invBannerN">۱</b> دعوت‌نامه در انتظار شماست. برای دیدن و پذیرفتن، اینجا را بزنید.</a>
     <div class="legend muted row" style="gap:12px;margin-block-end:8px"><span class="a">تأییدشده</span><span class="d">تحویل‌شده</span><span>نوار کامل = درخواستی</span></div>
     <div id="rlist">
       <a class="card rcard" href="#/detail" data-st="run" data-org="o1">
@@ -591,11 +592,24 @@ table.t input{width:100%;min-height:42px;border:1px solid #cfd4dc;border-radius:
     <div class="card">
       <h3>دعوت عضو جدید</h3>
       <div class="field"><label>شماره موبایل</label><input id="invMob" class="ltr" data-num inputmode="numeric" maxlength="11" placeholder="۰۹۱۲۰۰۰۰۰۰۰"></div>
-      <div class="field"><label>نقش</label><select id="invRole"></select><div class="hint" id="roleHint"></div></div>
+      <div class="field"><label>نقش <span class="muted">(فقط نقش‌هایی که شما اجازهٔ واگذاری‌شان را دارید)</span></label><select id="invRole"></select><div class="hint" id="roleHint"></div></div>
+      <div class="field"><label>برچسب / نام نمایشی <span class="muted">(اختیاری، حداکثر ۱۰۰ نویسه)</span></label><input id="invLabel" maxlength="100" placeholder="مثلاً مسئول مالی انجمن"></div>
       <button class="btn" id="invBtn" style="width:100%">ارسال دعوت‌نامه</button>
-      <div class="hint">دعوت‌نامه با پیامک یا بله ارسال و با کد تأیید پذیرفته می‌شود.</div>
+      <div class="hint" id="invMsg">دعوت‌نامه با پیامک یا بله ارسال می‌شود. دعوت‌شده با کد ورود به شمارهٔ موبایل خود وارد می‌شود و در «دعوت‌نامه‌های من» آن را می‌پذیرد. اعتبار دعوت‌نامه ۷۲ ساعت است.</div>
+      <div class="hint">سقف: <span class="num" id="invDay">۳</span> از ۵ ارسال در ۲۴ ساعت برای این سازمان · <a href="#" id="invLimDemo">نمایش پیام سقف (نمونه)</a></div>
     </div>
+    <div class="title">دعوت‌های در انتظار</div>
+    <div class="card" id="pendInv"></div>
     <button class="btn ghost" style="width:100%" onclick="location.hash='#/login'">خروج</button>
+  </div>
+</section>
+
+<!-- ================= 6b. MY INVITES (E05.05) ================= -->
+<section class="screen" id="s-invites" data-title="دعوت‌نامه‌های من" data-nav="profile" data-back="1">
+  <div class="body">
+    <div class="note">دعوت‌نامه‌ها به شمارهٔ موبایل شما فرستاده شده‌اند. با ورود با همین شماره می‌توانید آن‌ها را بپذیرید یا رد کنید؛ هر دعوت‌نامه ۷۲ ساعت اعتبار دارد.</div>
+    <div id="myInv"></div>
+    <div class="hint" id="invDone"></div>
   </div>
 </section>
 
@@ -741,6 +755,7 @@ table.t input{width:100%;min-height:42px;border:1px solid #cfd4dc;border-radius:
     <a href="#/login">۱. ورود / ثبت‌نام</a><a href="#/new">۲. درخواست جدید (چندمرحله‌ای)</a><a href="#/requests">۳. درخواست‌های من</a>
     <a href="#/detail">۴. جزئیات و تاریخچه درخواست</a><a href="#/report">۵. ارسال گزارش</a><a href="#/profile">۶. پروفایل، نشان‌ها، مدیر عامل و اعضا</a>
     <a href="#/staff">۷. بررسی درخواست توسط کارشناس (نشان‌ها، ویرایش، تاریخچه)</a><a href="#/delivery">۸. رسید تحویل دوطرفه</a>
+    <a href="#/invites">۹. دعوت‌نامه‌های من (E05.05؛ دعوت عضو با موبایل، برچسب و دعوت‌های در انتظار در «۶»)</a>
   </div></div>
 </div>
 </div>
@@ -961,22 +976,72 @@ $('#s-report').dataset.lv='contact';
 
 /* ---------- 6. members ---------- */
 var ROLES=[['مالک','همه‌چیز، مدیریت اعضا و پذیرش تفاهم‌نامه'],['مدیر','مدیریت اعضا (به‌جز مالک) و ارسال درخواست'],['کارشناس درخواست','ساخت و ویرایش پیش‌نویس و پاسخ به نیازمند تکمیل؛ بدون ارسال و امضا'],['گزارشگر','بارگذاری رسانه، گزارش، داده ذی‌نفعان و مدارک'],['مالی','مشاهده مبالغ تأییدشده، اقساط و اطلاعات بانکی'],['مشاهده‌گر','فقط مشاهده']];
-var members=[['علی رضایی','۰۹۱۲۳۴۵۶۷۸۹','مالک'],['مریم احمدی','۰۹۱۲۱۱۱۲۲۳۳','مدیر'],['سارا کریمی','۰۹۳۵۴۴۴۵۵۶۶','کارشناس درخواست'],['حسین نوری','۰۹۱۰۷۷۷۸۸۹۹','گزارشگر'],['زهرا موسوی','۰۹۱۹۲۲۲۳۳۴۴','مالی'],['رضا کاظمی','۰۹۰۱۵۵۵۶۶۷۷','مشاهده‌گر']];
+/* member = [label ('' = none), mobile, role]; the list shows label (fallback mobile) as primary line (E05.05) */
+var members=[['علی رضایی','۰۹۱۲۳۴۵۶۷۸۹','مالک'],['مریم احمدی','۰۹۱۲۱۱۱۲۲۳۳','مدیر'],['سارا کریمی','۰۹۳۵۴۴۴۵۵۶۶','کارشناس درخواست'],['حسین نوری','۰۹۱۰۷۷۷۸۸۹۹','گزارشگر'],['زهرا موسوی','۰۹۱۹۲۲۲۳۳۴۴','مالی'],['','۰۹۰۱۵۵۵۶۶۷۷','مشاهده‌گر']];
 function roleOpts(sel){return ROLES.slice(sel===undefined?1:0).map(function(r){return '<option'+(r[0]===sel?' selected':'')+'>'+r[0]+'</option>'}).join('')}
 function drawMembers(){
   $('#members').innerHTML=members.map(function(m,i){
-    return '<div class="mem"><div class="avatar">'+m[0][0]+'</div><div class="grow"><b>'+m[0]+'</b><div class="muted num">'+m[1]+(m[3]?' · دعوت‌شده':'')+'</div></div>'+
+    var first=m[0]||m[1];
+    return '<div class="mem"><div class="avatar">'+(m[0]?m[0][0]:'#')+'</div><div class="grow"><b class="'+(m[0]?'':'num')+'">'+first+'</b>'+(m[0]?'<div class="muted num">'+m[1]+'</div>':'')+
+      '<a href="#" class="muted" data-ml="'+i+'">ویرایش برچسب</a></div>'+
       (m[2]==='مالک'?'<span class="chip ok">مالک</span>':'<select data-mi="'+i+'">'+roleOpts(m[2]).replace('<option>مالک</option>','')+'</select>')+'</div>';
   }).join('');
 }
 $('#members').addEventListener('change',function(e){if(e.target.dataset.mi)members[e.target.dataset.mi][2]=e.target.value});
+$('#members').addEventListener('click',function(e){
+  var a=e.target.closest('[data-ml]');if(!a)return;e.preventDefault();
+  var i=+a.dataset.ml,v=prompt('برچسب / نام نمایشی (حداکثر ۱۰۰ نویسه؛ خالی = حذف برچسب)',members[i][0]);
+  if(v===null)return;v=v.trim();
+  if(v.length>100){alert('برچسب نباید بیش از ۱۰۰ نویسه باشد.');return}
+  members[i][0]=v;drawMembers();
+});
 $('#invRole').innerHTML=roleOpts().replace('<option>','<option>');
 function roleHint(){var r=ROLES.filter(function(x){return x[0]===$('#invRole').value})[0];$('#roleHint').textContent=r?r[1]:''}
 $('#invRole').onchange=roleHint;
+/* pending invites: h = hours left (<=0 expired), s = sends so far (max 3), c = minutes until resend allowed (1h cooldown) */
+var pend=[{m:'۰۹۱۲۵۵۵۱۱۲۲',r:'گزارشگر',l:'مسئول گزارش‌ها',h:58,s:1,c:25},{m:'۰۹۳۶۶۶۶۷۷۸۸',r:'مالی',l:'',h:-5,s:2,c:0},{m:'۰۹۱۹۸۸۸۹۹۰۰',r:'مشاهده‌گر',l:'ناظر شهرداری',h:20,s:3,c:0}];
+var dayN=3,DAYMAX=5,INV_LIMIT='سقف ۵ ارسال دعوت‌نامه در ۲۴ ساعت برای این سازمان پر شده است؛ بعداً دوباره تلاش کنید.';
+function expTxt(h){return h<=0?'منقضی شده':'اعتبار تا '+fa(Math.ceil(h/24)>1&&h>=24?'۱۴۰۵/۰۹/'+(12+Math.floor(h/24)):'امروز')+' · '+fa(h)+' ساعت دیگر'}
+function drawPend(){
+  $('#invDay').textContent=fa(dayN);
+  $('#pendInv').innerHTML=pend.length?pend.map(function(p,i){
+    var exp=p.h<=0,resend=p.s>=3?'':(p.c>0?'<button class="btn sm sec" disabled>ارسال دوباره (پس از '+fa(p.c)+' دقیقه)</button>':'<button class="btn sm sec" data-pr="'+i+'">ارسال دوباره</button>');
+    return '<div class="mem" style="align-items:flex-start"><div class="grow"><b class="num">'+p.m+'</b>'+(p.l?' <span class="muted">· '+p.l+'</span>':'')+
+      '<div class="muted">'+p.r+' · <span class="num">'+expTxt(p.h)+'</span> · ارسال <span class="num">'+fa(p.s)+'</span> از ۳ '+(exp?'<span class="chip bad">منقضی</span>':'')+'</div>'+
+      '<div class="row" style="margin-block-start:6px;gap:6px">'+resend+'<button class="btn sm danger" data-pc="'+i+'">لغو</button></div></div></div>';
+  }).join(''):'<div class="muted">دعوت در انتظاری وجود ندارد.</div>';
+}
+$('#pendInv').addEventListener('click',function(e){
+  var r=e.target.closest('[data-pr]'),c=e.target.closest('[data-pc]');
+  if(r){if(dayN>=DAYMAX){$('#invMsg').textContent=INV_LIMIT;$('#invMsg').style.color='var(--bad)';return}var p=pend[r.dataset.pr];p.h=72;p.s++;p.c=60;dayN++;$('#invMsg').textContent='دعوت‌نامه دوباره ارسال و اعتبارش ۷۲ ساعت تمدید شد.';$('#invMsg').style.color='';drawPend()}
+  if(c){if(confirm('این دعوت‌نامه لغو شود؟')){pend.splice(c.dataset.pc,1);drawPend()}}
+});
+$('#invLimDemo').onclick=function(e){e.preventDefault();$('#invMsg').textContent=INV_LIMIT;$('#invMsg').style.color='var(--bad)'};
 $('#invBtn').onclick=function(){
-  var m=en($('#invMob').value);if(!/^09\d{9}$/.test(m)){$('#invMob').focus();$('#roleHint').textContent='شماره موبایل معتبر وارد کنید.';return}
-  members.push(['عضو جدید',fa(m),$('#invRole').value,1]);$('#invMob').value='';drawMembers();roleHint();
+  var m=en($('#invMob').value),l=$('#invLabel').value.trim();
+  function bad(t){$('#invMsg').textContent=t;$('#invMsg').style.color='var(--bad)'}
+  if(!/^09\d{9}$/.test(m)){$('#invMob').focus();return bad('شماره موبایل معتبر وارد کنید.')}
+  if(l.length>100)return bad('برچسب نباید بیش از ۱۰۰ نویسه باشد.');
+  if(members.some(function(x){return en(x[1])===m}))return bad('این شماره هم‌اکنون عضو فعال این سازمان است.');
+  if(dayN>=DAYMAX)return bad(INV_LIMIT);
+  var fm=fa(m);pend=pend.filter(function(p){return p.m!==fm});/* a new invite replaces the pending one to the same mobile */
+  pend.unshift({m:fm,r:$('#invRole').value,l:l,h:72,s:1,c:60});dayN++;
+  $('#invMob').value='';$('#invLabel').value='';$('#invMsg').textContent='دعوت‌نامه ارسال شد؛ ۷۲ ساعت اعتبار دارد.';$('#invMsg').style.color='';drawPend();roleHint();
 };
+/* my invites (#/invites): invites addressed to the logged-in user's mobile */
+var myInv=[{o:'باشگاه فرهنگی ستاره',r:'گزارشگر',h:60},{o:'کانون جوانان بهار',r:'مشاهده‌گر',h:12}];
+function drawMyInv(){
+  $('#myInv').innerHTML=myInv.length?myInv.map(function(v,i){
+    return '<div class="card"><div class="row sb"><h3>'+v.o+'</h3><span class="chip needs">'+v.r+'</span></div><div class="muted num">'+expTxt(v.h)+'</div>'+
+      '<div class="row" style="margin-block-start:8px"><button class="btn sm" data-ia="'+i+'">پذیرفتن</button><button class="btn sm ghost" data-id="'+i+'">رد کردن</button></div></div>';
+  }).join(''):'<div class="card muted" style="text-align:center">دعوت‌نامه‌ای در انتظار شما نیست.</div>';
+  $('#invBanner').style.display=myInv.length?'block':'none';$('#invBannerN').textContent=fa(myInv.length);
+}
+$('#myInv').addEventListener('click',function(e){
+  var a=e.target.closest('[data-ia]'),d=e.target.closest('[data-id]');
+  if(a){var v=myInv.splice(a.dataset.ia,1)[0];$('#orgName').textContent=v.o;$('#orgAv').textContent=v.o[0];$('#invDone').textContent='';drawMyInv();location.hash='#/requests'}
+  if(d){var w=myInv.splice(d.dataset.id,1)[0];$('#invDone').textContent='دعوت‌نامهٔ «'+w.o+'» رد شد.';drawMyInv()}
+});
 
 /* ---------- 7. v2026-12-02: letter, badges, amendments, delivery ---------- */
 /* letter */
@@ -1062,7 +1127,7 @@ $('#dExcGo').onclick=function(){if(!$('#dExc').value.trim()){$('#dExc').focus();
 $('#s-delivery .slot[data-slot="x"] button').onclick=function(){var p=this.parentNode,h=p.classList.toggle('has');p.querySelector('.slotTxt').textContent=h?'رسید_انتقال.jpg · ۰٫۹ مگابایت':'فایلی انتخاب نشده';this.textContent=h?'حذف':'انتخاب فایل'};
 
 drawBadges();drawAmd();drawDelivery();
-drawStepper();drawLines();drawMembers();roleHint();applyFilter();showStep(1);
+drawStepper();drawLines();drawMembers();drawPend();drawMyInv();roleHint();applyFilter();showStep(1);
 if(!location.hash)location.hash='#/login';
 route();
 })();
